@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useExtension, useStellar, useT } from 'stellar';
 import { liveViewsPanel } from '../../panel.mjs';
 import { DeviceFrame } from './DeviceFrame.jsx';
 import { DevicePicker } from './DevicePicker.jsx';
-import { Help, USBSteps } from './Help.jsx';
+import { Help, troubleshooting, USBSteps } from './Help.jsx';
 
 export default function Preview({ liveViews = false }) {
   const stellar = useStellar();
@@ -19,6 +19,8 @@ export default function Preview({ liveViews = false }) {
   const [imageAttempt, setImageAttempt] = useState(0);
   const [imageFailed, setImageFailed] = useState(false);
   const [turns, setTurns] = useState(0);
+  const [helpOpen, setHelpOpen] = useState(false);
+  const helpId = useId();
 
   useEffect(() => {
     if (!liveViews) stellar.setInstance(liveViewsPanel).catch(() => {});
@@ -118,8 +120,14 @@ export default function Preview({ liveViews = false }) {
     : status;
   const showUSBHelp = message === 'usb' || message === 'reconnect';
   const showPicker = (!selected || message === 'reconnect') && (devices.length > 0 || remembered.length > 0);
-  const showStatus = !showPicker || (!showUSBHelp && message !== 'idle');
+  const helpSteps = troubleshooting[message];
+  const showHelp = helpOpen && Boolean(helpSteps);
+  const showStatus = !showHelp && (!showPicker || (!showUSBHelp && message !== 'idle'));
   const retryable = ['permission', 'connectionError', 'helperUnavailable', 'unavailable'].includes(status);
+
+  useEffect(() => {
+    if (!helpSteps) setHelpOpen(false);
+  }, [helpSteps]);
 
   return (
     <div className="flex h-full flex-col overflow-hidden bg-background">
@@ -159,7 +167,18 @@ export default function Preview({ liveViews = false }) {
               </button>
             );
           })}
-          <Help issue={message} name={selected?.name} />
+          {helpSteps && (
+            <button type="button"
+              className="h-8 min-w-8 rounded border border-border px-2 text-sm font-semibold hover:bg-muted aria-[expanded=true]:bg-muted"
+              aria-expanded={showHelp}
+              aria-controls={showHelp ? helpId : undefined}
+              aria-label={t('help')}
+              title={t('help')}
+              onClick={() => setHelpOpen((open) => !open)}
+            >
+              ?
+            </button>
+          )}
         </div>
       </div>
       <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden p-3">
@@ -176,6 +195,11 @@ export default function Preview({ liveViews = false }) {
           <div className="max-h-full w-full max-w-2xl overflow-auto px-2 py-3">
             {showPicker && (
               <DevicePicker connected={devices} remembered={remembered} selectedId={selected?.id} onSelect={select} />
+            )}
+            {showHelp && (
+              <div className={showPicker ? 'mt-4' : undefined}>
+                <Help id={helpId} issue={message} name={selected?.name} steps={helpSteps} />
+              </div>
             )}
             {showUSBHelp && showStatus && (
               <section className="mx-auto max-w-sm" aria-labelledby="usb-help-title">

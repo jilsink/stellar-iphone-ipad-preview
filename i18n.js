@@ -2,7 +2,6 @@ export default {
   nl: {
     open: 'Live View openen',
     help: 'Hulp bij Live View',
-    helpClose: 'Sluiten',
     helpTryCable: 'Wordt het toestel niet gevonden? Sluit het rechtstreeks op de Mac aan en probeer een andere USB-datakabel.',
     helpTrust: 'Houd het toestel ontgrendeld. Bevestig ‘Vertrouw’ op het toestel en ‘Sta toe’ op de Mac als die meldingen verschijnen.',
     helpCameraAccess: 'Open Systeeminstellingen → Privacy en beveiliging → Camera. Schakel toegang in voor Live View of Stellar, afhankelijk van welke naam je daar ziet.',
@@ -41,7 +40,6 @@ export default {
   en: {
     open: 'Open Live View',
     help: 'Live View help',
-    helpClose: 'Close',
     helpTryCable: 'If the device is not found, plug it directly into the Mac and try another USB data cable.',
     helpTrust: 'Keep the device unlocked. Confirm Trust on the device and Allow on the Mac if prompted.',
     helpCameraAccess: 'Open System Settings → Privacy & Security → Camera. Enable access for Live View or Stellar, whichever appears there.',
