@@ -5,10 +5,10 @@
   <key>CFBundleIdentifier</key>
   <string>local.stellar.iphone-preview.capture</string>
   <key>CFBundleName</key>
-  <string>iPhone Preview</string>
+  <string>iPhone &amp; iPad Preview</string>
   <key>CFBundleVersion</key>
   <string>1</string>
   <key>NSCameraUsageDescription</key>
-  <string>iPhone Preview needs video access to show your iPhone screen over USB.</string>
+  <string>iPhone &amp; iPad Preview needs video access to show your iPhone or iPad screen over USB.</string>
 </dict>
 </plist>

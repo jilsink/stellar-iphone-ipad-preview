@@ -6,7 +6,7 @@ let service;
 export function activate(context) {
   service = createPreviewService();
   context.subscriptions.push(
-    commands.register('iphone-preview.open', () => panels.open('preview')),
+    commands.register('iphone-ipad-preview.open', () => panels.open('preview')),
     panels.handle('preview', {
       open: () => service.open(),
       status: ({ token }) => service.status(token),

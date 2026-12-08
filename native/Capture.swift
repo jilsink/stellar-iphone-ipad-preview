@@ -90,7 +90,7 @@ private final class VideoOutput: NSObject, AVCaptureVideoDataOutputSampleBufferD
 }
 
 private final class Capture {
-    private let frameQueue = DispatchQueue(label: "iphone-preview.frames")
+    private let frameQueue = DispatchQueue(label: "iphone-ipad-preview.frames")
     private lazy var discovery = AVCaptureDevice.DiscoverySession(
         deviceTypes: [.external], mediaType: .muxed, position: .unspecified
     )

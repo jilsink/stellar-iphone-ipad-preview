@@ -18,7 +18,7 @@ async function waitFor(service, token, match) {
 }
 
 test('opens a private stream, reconnects only to the same iPhone, and releases it', async (t) => {
-  const temporary = await mkdtemp(join(tmpdir(), 'iphone-preview-test-'));
+  const temporary = await mkdtemp(join(tmpdir(), 'iphone-ipad-preview-test-'));
   const helper = join(temporary, 'capture');
   const mode = join(temporary, 'mode');
   const service = createPreviewService({ helper });
@@ -104,7 +104,7 @@ setInterval(() => {
 });
 
 test('reports an unavailable native helper without crashing the extension', async (t) => {
-  const service = createPreviewService({ helper: '/nonexistent/iphone-preview-helper' });
+  const service = createPreviewService({ helper: '/nonexistent/iphone-ipad-preview-helper' });
   t.after(() => service.stop());
   const { token } = await service.open();
   const status = await waitFor(service, token, (data) => data.state === 'helperUnavailable');

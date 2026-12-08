@@ -1,14 +1,14 @@
-# iPhone Preview
+# iPhone & iPad Preview
 
-Stellar-extensie voor macOS 14 en hoger. Bekijk het scherm van een via USB aangesloten iPhone in een paneel. De preview bewaart geen opnames en stuurt geen beeld naar een externe server. Het paneel ontvangt de beelden via een lokale verbinding op de Mac.
+Stellar-extensie voor macOS 14 en hoger. Bekijk het scherm van een via USB aangesloten iPhone of iPad in een paneel. De preview bewaart geen opnames en stuurt geen beeld naar een externe server. Het paneel ontvangt de beelden via een lokale verbinding op de Mac.
 
 ## Gebruiken
 
-Koppel deze map als extensie aan Stellar Studio. Open **iPhone Preview openen** met ⌘P, sluit je iPhone via USB aan en klik op de naam. Ontgrendel zo nodig de iPhone en bevestig **Vertrouw** als iOS daarom vraagt. Sta videotoegang toe als macOS daarom vraagt.
+Koppel deze map als extensie aan Stellar Studio. Open **iPhone & iPad Preview openen** met ⌘P, sluit je iPhone of iPad via USB aan en klik op de naam. Ontgrendel zo nodig het toestel en bevestig **Vertrouw** als die melding verschijnt. Sta videotoegang toe als macOS daarom vraagt.
 
-Het paneel past het beeldformaat aan wanneer je iPhone tussen staand en liggend beeld wisselt. Met de draaiknoppen kun je het beeld ook handmatig draaien.
+Het paneel past het beeldformaat aan wanneer je toestel tussen staand en liggend beeld wisselt. Met de draaiknoppen kun je het beeld ook handmatig draaien.
 
-Bij een weggevallen verbinding wacht het paneel op dezelfde iPhone. **Stop** of het sluiten van het paneel beëindigt de capture.
+Bij een weggevallen verbinding wacht het paneel op hetzelfde toestel. **Stop** of het sluiten van het paneel beëindigt de capture.
 
 ## Ontwikkelen
 
