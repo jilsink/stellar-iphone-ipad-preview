@@ -164,7 +164,7 @@ export default function Preview() {
               </button>
             );
           })}
-          <Help />
+          <Help issue={message} name={selected?.name} />
         </div>
       </div>
       <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden p-3">

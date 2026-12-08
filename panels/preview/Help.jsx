@@ -12,10 +12,25 @@ export function USBSteps({ reconnect = false }) {
   );
 }
 
-export function Help() {
+const troubleshooting = {
+  usb: ['helpTryCable'],
+  reconnect: ['helpTryCable'],
+  waitingForSource: ['helpTrust', 'helpReconnect'],
+  unavailable: ['helpTrust', 'helpReconnect'],
+  permission: ['helpCameraAccess', 'helpRetry'],
+  interrupted: ['helpWait', 'helpReconnect'],
+  helperUnavailable: ['helpCheckMac', 'helpReopen'],
+  connectionError: ['helpRetry', 'helpReopen']
+};
+
+export function Help({ issue, name }) {
   const t = useT();
   const dialog = useRef(null);
   const title = useId();
+  const steps = troubleshooting[issue];
+  if (!steps) return null;
+  const showUSBSteps = issue === 'usb' || issue === 'reconnect';
+
   return (
     <>
       <button
@@ -41,21 +56,11 @@ export function Help() {
             </button>
           </form>
         </div>
-        <div className="mt-3 space-y-4">
-          <section>
-            <h3 className="text-sm font-semibold">{t('helpConnect')}</h3>
-            <USBSteps />
-          </section>
-          <section>
-            <h3 className="text-sm font-semibold">{t('helpNoVideo')}</h3>
-            <p className="mt-1 text-sm text-muted-foreground">{t('helpReconnect')}</p>
-            <p className="mt-1 text-sm text-muted-foreground">{t('helpPermission')}</p>
-          </section>
-          <section>
-            <h3 className="text-sm font-semibold">{t('helpRotate')}</h3>
-            <p className="mt-1 text-sm text-muted-foreground">{t('helpRotation')}</p>
-          </section>
-        </div>
+        <p className="mt-3 text-sm text-foreground">{t(issue, { name })}</p>
+        {showUSBSteps && <USBSteps reconnect={issue === 'reconnect'} />}
+        <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted-foreground">
+          {steps.map((step) => <li key={step}>{t(step)}</li>)}
+        </ul>
       </dialog>
     </>
   );
