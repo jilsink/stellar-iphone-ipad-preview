@@ -3,7 +3,7 @@ import { useT } from 'stellar';
 export function DevicePicker({ connected, remembered, onSelect }) {
   const t = useT();
   const connectedIds = new Set(connected.map((device) => device.id));
-  const options = [...connected, ...remembered.filter((device) => !connectedIds.has(device.id))];
+  const options = [...new Map([...remembered, ...connected].map((device) => [device.id, device])).values()];
   if (!options.length) return null;
 
   return (
