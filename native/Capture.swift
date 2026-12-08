@@ -30,7 +30,7 @@ private func refreshSystemDevices() {
     _ = CMIOObjectGetPropertyData(systemObject, &address, 0, nil, size, &used, data)
 }
 
-private func hasWiredIPhone() -> Bool {
+private func hasWiredMobileDevice() -> Bool {
     var iterator: io_iterator_t = 0
     guard IOServiceGetMatchingServices(kIOMainPortDefault, IOServiceMatching("IOUSBHostDevice"), &iterator) == KERN_SUCCESS else {
         return false
@@ -43,7 +43,7 @@ private func hasWiredIPhone() -> Bool {
         guard vendor?.intValue == 0x05ac else { continue }
         let productValue = IORegistryEntryCreateCFProperty(device, "USB Product Name" as CFString, kCFAllocatorDefault, 0)
         let product = productValue?.takeRetainedValue() as? String
-        if product?.hasPrefix("iPhone") == true { return true }
+        if let product, product.hasPrefix("iPhone") || product.hasPrefix("iPad") { return true }
     }
     return false
 }
@@ -124,7 +124,7 @@ private final class Capture {
 
     private func updateSession(devices: [AVCaptureDevice]) {
         guard let device else {
-            if devices.isEmpty && hasWiredIPhone() {
+            if devices.isEmpty && hasWiredMobileDevice() {
                 let permission = AVCaptureDevice.authorizationStatus(for: .video)
                 state = permission == .denied || permission == .restricted ? "permission" : "waitingForSource"
             } else {

@@ -27,7 +27,7 @@ test('opens a private stream, reconnects only to the same iPhone, and releases i
     await rm(temporary, { recursive: true, force: true });
   });
 
-  await writeFile(mode, 'both');
+  await writeFile(mode, 'empty');
   await writeFile(helper, `#!${process.execPath}
 const fs = require('node:fs');
 const { createInterface } = require('node:readline');
@@ -57,6 +57,9 @@ setInterval(() => {
 `, { mode: 0o755 });
 
   const { token, stream } = await service.open();
+  const empty = await waitFor(service, token, (data) => data.state === 'idle');
+  assert.deepEqual(empty.devices, []);
+  await writeFile(mode, 'both');
   const idle = await waitFor(service, token, (data) => data.devices.length === 2);
   assert.equal(idle.state, 'idle');
   assert.equal(idle.selected, null);

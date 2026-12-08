@@ -110,6 +110,7 @@ export default function Preview() {
     : status === 'usb' && selected ? 'reconnect'
     : status === 'idle' && !devices.length ? 'usb'
     : status;
+  const showUSBHelp = message === 'usb' || message === 'reconnect';
   const retryable = ['permission', 'connectionError', 'helperUnavailable', 'unavailable'].includes(status);
 
   return (
@@ -176,6 +177,17 @@ export default function Preview() {
             alt={t('screen', { name: selected?.name })}
             onError={() => setImageFailed(true)}
           />
+        ) : showUSBHelp ? (
+          <section className="max-h-full w-full max-w-sm overflow-auto px-2 py-3" aria-labelledby="usb-help-title">
+            <h2 id="usb-help-title" className="text-sm font-semibold text-foreground" role="status">
+              {t(message, { name: selected?.name })}
+            </h2>
+            <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-muted-foreground">
+              <li>{t('usbStepConnect')}</li>
+              <li>{t('usbStepUnlock')}</li>
+              <li>{t(message === 'reconnect' ? 'usbStepReconnect' : 'usbStepSelect')}</li>
+            </ol>
+          </section>
         ) : (
           <p className="max-w-sm text-center text-sm text-muted-foreground" role="status">
             {t(message, { name: selected?.name })}
