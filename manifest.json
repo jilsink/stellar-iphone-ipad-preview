@@ -1,8 +1,8 @@
 {
   "name": "iphone-ipad-preview",
-  "publisher": "local",
+  "publisher": "ster-software",
   "displayName": "Live View",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "Live view voor iPhone en iPad via USB op je Mac.",
   "repository": "Ster-Software/stellar-iphone-ipad-preview",
   "main": "main.mjs",
