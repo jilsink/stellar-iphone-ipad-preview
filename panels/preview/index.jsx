@@ -118,6 +118,7 @@ export default function Preview({ liveViews = false }) {
     : status;
   const showUSBHelp = message === 'usb' || message === 'reconnect';
   const showPicker = (!selected || message === 'reconnect') && (devices.length > 0 || remembered.length > 0);
+  const showStatus = !showPicker || (!showUSBHelp && message !== 'idle');
   const retryable = ['permission', 'connectionError', 'helperUnavailable', 'unavailable'].includes(status);
 
   return (
@@ -176,14 +177,15 @@ export default function Preview({ liveViews = false }) {
             {showPicker && (
               <DevicePicker connected={devices} remembered={remembered} selectedId={selected?.id} onSelect={select} />
             )}
-            {showUSBHelp ? (
-              <section className={`mx-auto max-w-sm ${showPicker ? 'mt-5' : ''}`} aria-labelledby="usb-help-title">
+            {showUSBHelp && showStatus && (
+              <section className="mx-auto max-w-sm" aria-labelledby="usb-help-title">
                 <h2 id="usb-help-title" className="text-sm font-semibold text-foreground" role="status">
                   {t(message, { name: selected?.name })}
                 </h2>
                 <USBSteps reconnect={message === 'reconnect'} />
               </section>
-            ) : (
+            )}
+            {!showUSBHelp && showStatus && (
               <p className={`mx-auto max-w-sm text-center text-sm text-muted-foreground ${showPicker ? 'mt-4' : ''}`} role="status">
                 {t(message, { name: selected?.name })}
               </p>
