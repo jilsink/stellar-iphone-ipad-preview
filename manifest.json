@@ -10,6 +10,6 @@
   "when": { "platforms": ["darwin"] },
   "activation": ["onPanel:preview", "onCommand:iphone-ipad-preview.open"],
   "permissions": ["processes", "network"],
-  "panels": [{ "id": "preview", "title": "Live View" }],
+  "panels": [{ "id": "preview", "title": "Live Views" }],
   "commands": [{ "id": "iphone-ipad-preview.open", "title": "%open%", "icon": "Smartphone" }]
 }

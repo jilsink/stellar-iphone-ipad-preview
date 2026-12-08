@@ -1,4 +1,5 @@
 import { commands, panels } from 'stellar/extension';
+import { liveViewsPanel } from './panel.mjs';
 import { createPreviewService } from './lib/preview.mjs';
 
 let service;
@@ -6,7 +7,7 @@ let service;
 export function activate(context) {
   service = createPreviewService();
   context.subscriptions.push(
-    commands.register('iphone-ipad-preview.open', () => panels.open('preview')),
+    commands.register('iphone-ipad-preview.open', () => panels.open('preview', liveViewsPanel)),
     panels.handle('preview', {
       open: () => service.open(),
       status: ({ token }) => service.status(token),

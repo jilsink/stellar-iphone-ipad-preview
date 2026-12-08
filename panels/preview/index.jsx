@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { useExtension, useT } from 'stellar';
+import { useExtension, useStellar, useT } from 'stellar';
+import { liveViewsPanel } from '../../panel.mjs';
 import { DeviceFrame } from './DeviceFrame.jsx';
 import { Help, USBSteps } from './Help.jsx';
 
-export default function Preview() {
+export default function Preview({ liveViews = false }) {
+  const stellar = useStellar();
   const extension = useExtension();
   const t = useT();
   const session = useRef(null);
@@ -16,6 +18,10 @@ export default function Preview() {
   const [imageAttempt, setImageAttempt] = useState(0);
   const [imageFailed, setImageFailed] = useState(false);
   const [turns, setTurns] = useState(0);
+
+  useEffect(() => {
+    if (!liveViews) stellar.setInstance(liveViewsPanel).catch(() => {});
+  }, [liveViews, stellar]);
 
   useEffect(() => {
     let active = true;
