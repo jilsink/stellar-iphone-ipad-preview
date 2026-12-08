@@ -1,0 +1,40 @@
+export default {
+  nl: {
+    open: 'iPhone Preview openen',
+    loading: 'Zoeken naar aangesloten iPhones…',
+    usb: 'Sluit je iPhone via USB aan op deze Mac om het live scherm te zien.',
+    reconnect: 'USB-verbinding verbroken. Sluit {name} opnieuw aan om verder te kijken.',
+    waitingForSource: 'Je iPhone is via USB aangesloten. Ontgrendel hem en tik op ‘Vertrouw’ als je die melding ziet.',
+    idle: 'Kies een aangesloten iPhone om het scherm te bekijken.',
+    starting: 'Live beeld wordt gestart…',
+    authorizing: 'Sta videotoegang toe in de melding van macOS.',
+    permission: 'Videotoegang is geweigerd. Geef iPhone Preview of Stellar toegang via Systeeminstellingen → Privacy en beveiliging → Camera.',
+    interrupted: 'Het beeld is onderbroken. De preview probeert opnieuw te verbinden.',
+    unavailable: 'De iPhone is aangesloten, maar geeft nog geen beeld. Ontgrendel de iPhone en bevestig ‘Vertrouw’ als die melding verschijnt.',
+    helperUnavailable: 'De USB-videohulp is niet beschikbaar. Probeer opnieuw.',
+    connectionError: 'Kan de preview niet bereiken.',
+    live: 'Live via USB',
+    stop: 'Stop',
+    retry: 'Opnieuw proberen',
+    screen: 'Live scherm van {name}'
+  },
+  en: {
+    open: 'Open iPhone Preview',
+    loading: 'Looking for connected iPhones…',
+    usb: 'Connect your iPhone to this Mac via USB to see its live screen.',
+    reconnect: 'USB disconnected. Reconnect {name} to resume the preview.',
+    waitingForSource: 'Your iPhone is connected over USB. Unlock it and tap Trust if you see that prompt.',
+    idle: 'Choose a connected iPhone to view its screen.',
+    starting: 'Starting live video…',
+    authorizing: 'Allow video access in the macOS prompt.',
+    permission: 'Video access was denied. Allow iPhone Preview or Stellar in System Settings → Privacy & Security → Camera.',
+    interrupted: 'Video was interrupted. The preview is trying to reconnect.',
+    unavailable: 'The iPhone is connected but hasn’t provided video. Unlock it and tap Trust if prompted.',
+    helperUnavailable: 'USB video capture is unavailable. Try again.',
+    connectionError: 'Could not reach the preview.',
+    live: 'Live over USB',
+    stop: 'Stop',
+    retry: 'Try again',
+    screen: 'Live screen of {name}'
+  }
+};

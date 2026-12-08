@@ -1,0 +1,14 @@
+{
+  "name": "iphone-preview",
+  "publisher": "local",
+  "displayName": "iPhone Preview",
+  "version": "0.1.0",
+  "description": "Bekijk het scherm van je iPhone live via USB op je Mac.",
+  "main": "main.mjs",
+  "engines": { "stellar": ">=2.0.4" },
+  "when": { "platforms": ["darwin"] },
+  "activation": ["onPanel:preview", "onCommand:iphone-preview.open"],
+  "permissions": ["processes", "network"],
+  "panels": [{ "id": "preview", "title": "iPhone Preview" }],
+  "commands": [{ "id": "iphone-preview.open", "title": "%open%", "icon": "Smartphone" }]
+}
