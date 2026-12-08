@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useExtension, useT } from 'stellar';
 import { DeviceFrame } from './DeviceFrame.jsx';
+import { Help, USBSteps } from './Help.jsx';
 
 export default function Preview() {
   const extension = useExtension();
@@ -145,27 +146,26 @@ export default function Preview() {
           </button>
         )}
         {live && !imageFailed && (
-          <>
-            <span className="text-sm text-muted-foreground" role="status">{t('live')}</span>
-            <div className="ml-auto flex items-center gap-1">
-              {[-1, 1, 0].filter((direction) => direction !== 0 || turns !== 0).map((direction) => {
-                const label = t(direction === -1 ? 'rotateLeft' : direction === 1 ? 'rotateRight' : 'resetRotation');
-                return (
-                  <button
-                    key={direction}
-                    type="button"
-                    className="h-8 min-w-8 rounded border border-border px-2 text-base hover:bg-muted"
-                    aria-label={label}
-                    title={label}
-                    onClick={() => setTurns((value) => direction === 0 ? 0 : (value + direction + 4) % 4)}
-                  >
-                    <span aria-hidden="true">{direction === -1 ? '↶' : direction === 1 ? '↷' : '0°'}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </>
+          <span className="text-sm text-muted-foreground" role="status">{t('live')}</span>
         )}
+        <div className="ml-auto flex items-center gap-1">
+          {live && !imageFailed && [-1, 1, 0].filter((direction) => direction !== 0 || turns !== 0).map((direction) => {
+            const label = t(direction === -1 ? 'rotateLeft' : direction === 1 ? 'rotateRight' : 'resetRotation');
+            return (
+              <button
+                key={direction}
+                type="button"
+                className="h-8 min-w-8 rounded border border-border px-2 text-base hover:bg-muted"
+                aria-label={label}
+                title={label}
+                onClick={() => setTurns((value) => direction === 0 ? 0 : (value + direction + 4) % 4)}
+              >
+                <span aria-hidden="true">{direction === -1 ? '↶' : direction === 1 ? '↷' : '0°'}</span>
+              </button>
+            );
+          })}
+          <Help />
+        </div>
       </div>
       <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden p-3">
         {live && !imageFailed ? (
@@ -182,11 +182,7 @@ export default function Preview() {
             <h2 id="usb-help-title" className="text-sm font-semibold text-foreground" role="status">
               {t(message, { name: selected?.name })}
             </h2>
-            <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-muted-foreground">
-              <li>{t('usbStepConnect')}</li>
-              <li>{t('usbStepUnlock')}</li>
-              <li>{t(message === 'reconnect' ? 'usbStepReconnect' : 'usbStepSelect')}</li>
-            </ol>
+            <USBSteps reconnect={message === 'reconnect'} />
           </section>
         ) : (
           <p className="max-w-sm text-center text-sm text-muted-foreground" role="status">
