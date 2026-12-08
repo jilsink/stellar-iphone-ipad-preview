@@ -3,7 +3,7 @@
   "publisher": "jilsink",
   "displayName": "Live View",
   "icon": "icon.png",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Bekijk het scherm van je iPhone of iPad live in Stellar Studio via USB. Vereist macOS 14 of hoger.",
   "repository": "jilsink/stellar-iphone-ipad-preview",
   "main": "main.mjs",

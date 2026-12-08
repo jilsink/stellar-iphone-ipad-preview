@@ -21,6 +21,10 @@ Klik op **Stop** om het live beeld te beëindigen.
 
 macOS vraagt om videotoegang zodat Live View het aangesloten toestel als videobron kan gebruiken. Het schermbeeld gaat via een lokale verbinding op je Mac naar het paneel. Live View bewaart geen opnames en stuurt geen beeld naar een externe server. De extensie onthoudt lokaal de naam en het ID van eerder aangesloten toestellen, zodat je ze opnieuw kunt kiezen.
 
+## Nieuw in 0.1.1
+
+Live Views gebruikt vanaf Stellar Studio 2.0.15 de ingebouwde iPhone- en iPad-randen. De rand draait mee met het beeld en behoudt dezelfde verhoudingen als je de beeldkwaliteit wijzigt.
+
 ## Nieuw in 0.1.0
 
 Via het tandwiel in **Live Views** kun je nu de maximale beeldsnelheid (15, 30 of 60 fps), de beeldkwaliteit en de beeldstand kiezen. Je kunt het beeld automatisch laten meedraaien of vastzetten op staand of liggend. Handmatige draaiknoppen zijn optioneel. Onder het tandwiel vind je ook de FAQ en hulp bij verbindingsproblemen.
