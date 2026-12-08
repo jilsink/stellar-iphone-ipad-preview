@@ -4,11 +4,11 @@ Live view voor iPhone en iPad via USB op je Mac. De Stellar-extensie werkt op ma
 
 ## Gebruiken
 
-Koppel deze map als extensie aan Stellar Studio. Open **Live View openen** met ⌘P, sluit je iPhone of iPad via USB aan en klik op de naam. Ontgrendel zo nodig het toestel en bevestig **Vertrouw** als die melding verschijnt. Sta videotoegang toe als macOS daarom vraagt.
+Koppel deze map als extensie aan Stellar Studio. Open **Live View openen** met ⌘P, sluit je iPhone of iPad via USB aan en klik op de toesteltegel in **Live Views**. Ontgrendel zo nodig het toestel en bevestig **Vertrouw** als die melding verschijnt. Sta videotoegang toe als macOS daarom vraagt.
 
 Het paneel past het beeldformaat aan wanneer je toestel tussen staand en liggend beeld wisselt. Met de draaiknoppen kun je het beeld ook handmatig draaien.
 
-Bij een weggevallen verbinding wacht het paneel op hetzelfde toestel. **Stop** of het sluiten van het paneel beëindigt de capture.
+Live Views onthoudt eerder aangesloten toestellen op deze Mac. Klik op een tegel om dat toestel te kiezen, ook als het nog niet is aangesloten. Bij een weggevallen verbinding wacht het paneel op hetzelfde toestel. **Stop** of het sluiten van het paneel beëindigt de capture.
 
 ## Ontwikkelen
 

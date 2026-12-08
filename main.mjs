@@ -1,11 +1,15 @@
-import { commands, panels } from 'stellar/extension';
+import { commands, panels, storage } from 'stellar/extension';
 import { liveViewsPanel } from './panel.mjs';
 import { createPreviewService } from './lib/preview.mjs';
 
 let service;
 
 export function activate(context) {
-  service = createPreviewService();
+  service = createPreviewService({
+    loadDevices: () => storage.get('usb-devices'),
+    saveDevices: (devices) => storage.set('usb-devices', devices),
+    onStorageError: (error) => context.log(`USB devices: ${error.message}`)
+  });
   context.subscriptions.push(
     commands.register('iphone-ipad-preview.open', () => panels.open('preview', liveViewsPanel)),
     panels.handle('preview', {
@@ -18,5 +22,5 @@ export function activate(context) {
 }
 
 export function deactivate() {
-  service?.stop();
+  return service?.stop();
 }

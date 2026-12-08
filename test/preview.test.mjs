@@ -17,13 +17,19 @@ async function waitFor(service, token, match) {
   assert.fail(`Unexpected preview state: ${JSON.stringify(latest)}`);
 }
 
-test('opens a private stream, reconnects only to the same iPhone, and releases it', async (t) => {
+test('streams privately and remembers devices for selection and reconnection after restart', async (t) => {
   const temporary = await mkdtemp(join(tmpdir(), 'iphone-ipad-preview-test-'));
   const helper = join(temporary, 'capture');
   const mode = join(temporary, 'mode');
-  const service = createPreviewService({ helper });
+  let saved = [];
+  const options = {
+    helper,
+    loadDevices: async () => saved,
+    saveDevices: async (devices) => { saved = devices; }
+  };
+  let service = createPreviewService(options);
   t.after(async () => {
-    service.stop();
+    await service.stop();
     await rm(temporary, { recursive: true, force: true });
   });
 
@@ -59,10 +65,12 @@ setInterval(() => {
   const { token, stream } = await service.open();
   const empty = await waitFor(service, token, (data) => data.state === 'idle');
   assert.deepEqual(empty.devices, []);
+  assert.deepEqual(empty.remembered, []);
   await writeFile(mode, 'both');
   const idle = await waitFor(service, token, (data) => data.devices.length === 2);
   assert.equal(idle.state, 'idle');
   assert.equal(idle.selected, null);
+  assert.deepEqual(idle.remembered.map(({ id }) => id), ['phone-a', 'phone-b']);
   assert.equal(service.select(token, 'wrong-device').selected, null);
   service.select(token, 'phone-a');
   const first = await waitFor(service, token, (data) => data.state === 'live');
@@ -101,6 +109,28 @@ setInterval(() => {
   assert.equal((await fetch(`${stream}/${reconnected.generation}`)).status, 404);
   service.release(token);
   assert.equal(service.status(token), null);
+
+  await service.stop();
+  await writeFile(mode, 'empty');
+  service = createPreviewService(options);
+  const reopened = await service.open();
+  const afterRestart = await waitFor(service, reopened.token, (data) => data.state === 'idle');
+  assert.deepEqual(afterRestart.devices, []);
+  assert.deepEqual(afterRestart.remembered.map(({ id }) => id), ['phone-a', 'phone-b']);
+  assert.equal(afterRestart.selected, null);
+  const waiting = service.select(reopened.token, 'phone-a');
+  assert.equal(waiting.selected.id, 'phone-a');
+  assert.equal(waiting.state, 'usb');
+
+  await writeFile(mode, 'other');
+  const unrelated = await waitFor(service, reopened.token, (data) => data.devices.length === 1);
+  assert.equal(unrelated.devices[0].id, 'phone-b');
+  assert.equal(unrelated.selected.id, 'phone-a');
+  assert.equal(unrelated.state, 'usb');
+
+  await writeFile(mode, 'both');
+  const resumed = await waitFor(service, reopened.token, (data) => data.state === 'live');
+  assert.equal(resumed.selected.id, 'phone-a');
 });
 
 test('reports an unavailable native helper without crashing the extension', async (t) => {

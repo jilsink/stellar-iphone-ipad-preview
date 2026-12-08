@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useExtension, useStellar, useT } from 'stellar';
 import { liveViewsPanel } from '../../panel.mjs';
 import { DeviceFrame } from './DeviceFrame.jsx';
+import { DevicePicker } from './DevicePicker.jsx';
 import { Help, USBSteps } from './Help.jsx';
 
 export default function Preview({ liveViews = false }) {
@@ -51,11 +52,7 @@ export default function Preview({ liveViews = false }) {
         } else if (version === actionVersion.current) {
           const target = desired.current;
           if (target && !next.selected) {
-            if (next.devices.some((device) => device.id === target.id)) {
-              next = await extension.call('select', { token, id: target.id });
-            } else if (['idle', 'waitingForSource'].includes(next.state)) {
-              next = { ...next, selected: target, state: 'usb' };
-            }
+            next = await extension.call('select', { token, id: target.id });
           }
           if (active && version === actionVersion.current) setSnapshot(next);
         }
@@ -94,13 +91,14 @@ export default function Preview({ liveViews = false }) {
     if (!token) return;
     const version = ++actionVersion.current;
     if (id !== desired.current?.id) setTurns(0);
-    const target = id && (snapshot?.devices.find((device) => device.id === id) ?? snapshot?.selected);
+    const connected = snapshot?.devices.find((device) => device.id === id);
+    const target = id && (connected ?? snapshot?.remembered.find((device) => device.id === id));
     desired.current = target || null;
     setConnectionError(false);
     setSnapshot((previous) => previous && ({
       ...previous,
       selected: desired.current,
-      state: id ? 'starting' : 'idle'
+      state: !id ? 'idle' : connected ? 'starting' : 'usb'
     }));
     try {
       const next = await extension.call('select', { token, id });
@@ -111,6 +109,7 @@ export default function Preview({ liveViews = false }) {
   }
 
   const devices = snapshot?.devices ?? [];
+  const remembered = snapshot?.remembered ?? [];
   const selected = snapshot?.selected;
   const status = connectionError ? 'connectionError' : snapshot?.state ?? 'loading';
   const message = status === 'live' && imageFailed ? 'interrupted'
@@ -118,24 +117,13 @@ export default function Preview({ liveViews = false }) {
     : status === 'idle' && !devices.length ? 'usb'
     : status;
   const showUSBHelp = message === 'usb' || message === 'reconnect';
+  const showPicker = !selected && (devices.length > 0 || remembered.length > 0);
   const retryable = ['permission', 'connectionError', 'helperUnavailable', 'unavailable'].includes(status);
 
   return (
     <div className="flex h-full flex-col overflow-hidden bg-background">
       <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-border p-3">
-        {devices.map((device, index) => (
-          <button
-            key={device.id}
-            type="button"
-            aria-pressed={device.id === selected?.id}
-            className="max-w-72 truncate rounded border border-border px-2 py-1 aria-[pressed=true]:bg-muted"
-            title={device.name}
-            onClick={() => select(device.id)}
-            disabled={device.id === selected?.id}
-          >
-            {device.name}{devices.some((other, otherIndex) => otherIndex !== index && other.name === device.name) ? ` (${device.id.slice(-6)})` : ''}
-          </button>
-        ))}
+        {selected && <span className="min-w-0 max-w-72 truncate text-sm font-medium" title={selected.name}>{selected.name}</span>}
         {selected && (
           <button type="button" className="rounded border border-border px-2 py-1" onClick={() => select(null)}>
             {t('stop')}
@@ -183,17 +171,22 @@ export default function Preview({ liveViews = false }) {
             alt={t('screen', { name: selected?.name })}
             onError={() => setImageFailed(true)}
           />
-        ) : showUSBHelp ? (
-          <section className="max-h-full w-full max-w-sm overflow-auto px-2 py-3" aria-labelledby="usb-help-title">
-            <h2 id="usb-help-title" className="text-sm font-semibold text-foreground" role="status">
-              {t(message, { name: selected?.name })}
-            </h2>
-            <USBSteps reconnect={message === 'reconnect'} />
-          </section>
         ) : (
-          <p className="max-w-sm text-center text-sm text-muted-foreground" role="status">
-            {t(message, { name: selected?.name })}
-          </p>
+          <div className="max-h-full w-full max-w-2xl overflow-auto px-2 py-3">
+            {showPicker && <DevicePicker connected={devices} remembered={remembered} onSelect={select} />}
+            {showUSBHelp ? (
+              <section className={`mx-auto max-w-sm ${showPicker ? 'mt-5' : ''}`} aria-labelledby="usb-help-title">
+                <h2 id="usb-help-title" className="text-sm font-semibold text-foreground" role="status">
+                  {t(message, { name: selected?.name })}
+                </h2>
+                <USBSteps reconnect={message === 'reconnect'} />
+              </section>
+            ) : (
+              <p className={`mx-auto max-w-sm text-center text-sm text-muted-foreground ${showPicker ? 'mt-4' : ''}`} role="status">
+                {t(message, { name: selected?.name })}
+              </p>
+            )}
+          </div>
         )}
       </div>
     </div>
