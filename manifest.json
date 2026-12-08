@@ -2,7 +2,7 @@
   "name": "iphone-preview",
   "publisher": "local",
   "displayName": "iPhone Preview",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Bekijk het scherm van je iPhone live via USB op je Mac.",
   "main": "main.mjs",
   "engines": { "stellar": ">=2.0.4" },

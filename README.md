@@ -6,6 +6,8 @@ Stellar-extensie voor macOS 14 en hoger. Bekijk het scherm van een via USB aange
 
 Koppel deze map als extensie aan Stellar Studio. Open **iPhone Preview openen** met ⌘P, sluit je iPhone via USB aan en klik op de naam. Ontgrendel zo nodig de iPhone en bevestig **Vertrouw** als iOS daarom vraagt. Sta videotoegang toe als macOS daarom vraagt.
 
+Het paneel past het beeldformaat aan wanneer je iPhone tussen staand en liggend beeld wisselt. Met de draaiknoppen kun je het beeld ook handmatig draaien.
+
 Bij een weggevallen verbinding wacht het paneel op dezelfde iPhone. **Stop** of het sluiten van het paneel beëindigt de capture.
 
 ## Ontwikkelen

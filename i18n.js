@@ -14,6 +14,9 @@ export default {
     helperUnavailable: 'De USB-videohulp is niet beschikbaar. Probeer opnieuw.',
     connectionError: 'Kan de preview niet bereiken.',
     live: 'Live via USB',
+    rotateLeft: 'Draai beeld linksom',
+    rotateRight: 'Draai beeld rechtsom',
+    resetRotation: 'Herstel de beeldstand',
     stop: 'Stop',
     retry: 'Opnieuw proberen',
     screen: 'Live scherm van {name}'
@@ -33,6 +36,9 @@ export default {
     helperUnavailable: 'USB video capture is unavailable. Try again.',
     connectionError: 'Could not reach the preview.',
     live: 'Live over USB',
+    rotateLeft: 'Rotate image left',
+    rotateRight: 'Rotate image right',
+    resetRotation: 'Reset image rotation',
     stop: 'Stop',
     retry: 'Try again',
     screen: 'Live screen of {name}'

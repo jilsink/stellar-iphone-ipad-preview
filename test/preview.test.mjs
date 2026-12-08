@@ -46,10 +46,12 @@ setInterval(() => {
   console.error(JSON.stringify({ devices, state, generation: selection.generation }));
   if (!present) return;
   const jpeg = Buffer.from([255, 216, selection.device === phoneA.id ? 1 : 2, 255, 217]);
-  const frame = Buffer.alloc(8 + jpeg.length);
+  const frame = Buffer.alloc(16 + jpeg.length);
   frame.writeUInt32BE(selection.generation, 0);
   frame.writeUInt32BE(jpeg.length, 4);
-  jpeg.copy(frame, 8);
+  frame.writeUInt32BE(mode === 'landscape' ? 1200 : 552, 8);
+  frame.writeUInt32BE(mode === 'landscape' ? 552 : 1200, 12);
+  jpeg.copy(frame, 16);
   process.stdout.write(frame);
 }, 30);
 `, { mode: 0o755 });
@@ -68,6 +70,14 @@ setInterval(() => {
   const firstFrame = Buffer.from((await reader.read()).value);
   assert.ok(firstFrame.includes(Buffer.from([255, 216, 1, 255, 217])));
   await reader.cancel();
+
+  await writeFile(mode, 'landscape');
+  const landscape = await waitFor(service, token, (data) => data.state === 'live' && data.generation !== first.generation);
+  assert.equal(landscape.selected.id, 'phone-a');
+  assert.equal((await fetch(`${stream}/${first.generation}`)).status, 404);
+  const landscapeResponse = await fetch(`${stream}/${landscape.generation}`);
+  assert.equal(landscapeResponse.status, 200);
+  await landscapeResponse.body.cancel();
 
   await writeFile(mode, 'other');
   const disconnected = await waitFor(service, token, (data) => data.state === 'usb');

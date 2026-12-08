@@ -13,6 +13,7 @@ export default function Preview() {
   const [run, setRun] = useState(0);
   const [imageAttempt, setImageAttempt] = useState(0);
   const [imageFailed, setImageFailed] = useState(false);
+  const [turns, setTurns] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -84,6 +85,7 @@ export default function Preview() {
     const token = session.current?.token;
     if (!token) return;
     const version = ++actionVersion.current;
+    if (id !== desired.current?.id) setTurns(0);
     const target = id && (snapshot?.devices.find((device) => device.id === id) ?? snapshot?.selected);
     desired.current = target || null;
     setConnectionError(false);
@@ -140,17 +142,45 @@ export default function Preview() {
             {t('retry')}
           </button>
         )}
-        {live && !imageFailed && <span className="text-sm text-muted-foreground" role="status">{t('live')}</span>}
+        {live && !imageFailed && (
+          <>
+            <span className="text-sm text-muted-foreground" role="status">{t('live')}</span>
+            <div className="ml-auto flex items-center gap-1">
+              {[-1, 1, 0].filter((direction) => direction !== 0 || turns !== 0).map((direction) => {
+                const label = t(direction === -1 ? 'rotateLeft' : direction === 1 ? 'rotateRight' : 'resetRotation');
+                return (
+                  <button
+                    key={direction}
+                    type="button"
+                    className="h-8 min-w-8 rounded border border-border px-2 text-base hover:bg-muted"
+                    aria-label={label}
+                    title={label}
+                    onClick={() => setTurns((value) => direction === 0 ? 0 : (value + direction + 4) % 4)}
+                  >
+                    <span aria-hidden="true">{direction === -1 ? '↶' : direction === 1 ? '↷' : '0°'}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </>
+        )}
       </div>
       <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden p-3">
         {live && !imageFailed ? (
-          <img
-            className="h-full w-full object-contain"
-            src={`${stream}/${snapshot.generation}?attempt=${imageAttempt}`}
-            referrerPolicy="no-referrer"
-            alt={t('screen', { name: selected?.name })}
-            onError={() => setImageFailed(true)}
-          />
+          <div className="relative h-full w-full" style={{ containerType: 'size' }}>
+            <img
+              className="absolute left-1/2 top-1/2 max-h-none max-w-none object-contain"
+              style={{
+                width: turns % 2 ? '100cqh' : '100cqw',
+                height: turns % 2 ? '100cqw' : '100cqh',
+                transform: `translate(-50%, -50%) rotate(${turns * 90}deg)`
+              }}
+              src={`${stream}/${snapshot.generation}?attempt=${imageAttempt}`}
+              referrerPolicy="no-referrer"
+              alt={t('screen', { name: selected?.name })}
+              onError={() => setImageFailed(true)}
+            />
+          </div>
         ) : (
           <p className="max-w-sm text-center text-sm text-muted-foreground" role="status">
             {t(message, { name: selected?.name })}

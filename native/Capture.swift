@@ -78,8 +78,12 @@ private final class VideoOutput: NSObject, AVCaptureVideoDataOutputSampleBufferD
         let scale = min(1, 1200 / max(image.extent.width, image.extent.height))
         let preview = image.transformed(by: CGAffineTransform(scaleX: scale, y: scale))
         guard let jpeg = context.jpegRepresentation(of: preview, colorSpace: colorSpace) else { return }
-        // Every frame carries its capture generation, including frames queued when the device changed.
-        var fields = [generation.bigEndian, UInt32(jpeg.count).bigEndian]
+        // A rotation can change the dimensions without starting a new capture session.
+        var fields = [
+            generation.bigEndian, UInt32(jpeg.count).bigEndian,
+            UInt32(preview.extent.width.rounded(.up)).bigEndian,
+            UInt32(preview.extent.height.rounded(.up)).bigEndian
+        ]
         let header = fields.withUnsafeMutableBytes { Data($0) }
         FileHandle.standardOutput.write(header + jpeg)
     }
