@@ -63,6 +63,7 @@ setInterval(() => {
   assert.equal(service.select(token, 'wrong-device').selected, null);
   service.select(token, 'phone-a');
   const first = await waitFor(service, token, (data) => data.state === 'live');
+  assert.deepEqual(first.frameSize, { width: 552, height: 1200 });
   const response = await fetch(`${stream}/${first.generation}?attempt=0`);
   assert.equal(response.status, 200);
   assert.match(response.headers.get('content-type'), /multipart\/x-mixed-replace/);
@@ -74,6 +75,7 @@ setInterval(() => {
   await writeFile(mode, 'landscape');
   const landscape = await waitFor(service, token, (data) => data.state === 'live' && data.generation !== first.generation);
   assert.equal(landscape.selected.id, 'phone-a');
+  assert.deepEqual(landscape.frameSize, { width: 1200, height: 552 });
   assert.equal((await fetch(`${stream}/${first.generation}`)).status, 404);
   const landscapeResponse = await fetch(`${stream}/${landscape.generation}`);
   assert.equal(landscapeResponse.status, 200);

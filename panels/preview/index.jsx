@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useExtension, useT } from 'stellar';
+import { DeviceFrame } from './DeviceFrame.jsx';
 
 export default function Preview() {
   const extension = useExtension();
@@ -68,7 +69,7 @@ export default function Preview() {
     };
   }, [extension, run]);
 
-  const live = snapshot?.state === 'live' && !connectionError && Boolean(stream);
+  const live = snapshot?.state === 'live' && !connectionError && Boolean(stream && snapshot.frameSize);
   useEffect(() => {
     setImageFailed(false);
   }, [live, snapshot?.generation, stream]);
@@ -167,20 +168,14 @@ export default function Preview() {
       </div>
       <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden p-3">
         {live && !imageFailed ? (
-          <div className="relative h-full w-full" style={{ containerType: 'size' }}>
-            <img
-              className="absolute left-1/2 top-1/2 max-h-none max-w-none object-contain"
-              style={{
-                width: turns % 2 ? '100cqh' : '100cqw',
-                height: turns % 2 ? '100cqw' : '100cqh',
-                transform: `translate(-50%, -50%) rotate(${turns * 90}deg)`
-              }}
-              src={`${stream}/${snapshot.generation}?attempt=${imageAttempt}`}
-              referrerPolicy="no-referrer"
-              alt={t('screen', { name: selected?.name })}
-              onError={() => setImageFailed(true)}
-            />
-          </div>
+          <DeviceFrame
+            name={selected?.name}
+            size={snapshot.frameSize}
+            turns={turns}
+            src={`${stream}/${snapshot.generation}?attempt=${imageAttempt}`}
+            alt={t('screen', { name: selected?.name })}
+            onError={() => setImageFailed(true)}
+          />
         ) : (
           <p className="max-w-sm text-center text-sm text-muted-foreground" role="status">
             {t(message, { name: selected?.name })}
