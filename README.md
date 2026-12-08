@@ -1,22 +1,30 @@
 # Live View
 
-Live view voor iPhone en iPad via USB op je Mac. De Stellar-extensie werkt op macOS 14 en hoger. De preview bewaart geen opnames en stuurt geen beeld naar een externe server. Het paneel ontvangt de beelden via een lokale verbinding op de Mac.
+Bekijk het scherm van je iPhone of iPad live via USB in Stellar Studio. Vereist macOS 14 of hoger en een USB-datakabel.
+
+Uitgegeven door Arjen Jilsink.
+
+## Installeren
+
+- **Via Stellar:** zoek **Live View** bij **Extensies** en klik op **Installeren** zodra de extensie daar beschikbaar is.
+- **Via GitHub:** download de repo als ZIP en pak die uit. Kies in Stellar via ⌘P **Extensie koppelen uit map** en selecteer de uitgepakte map.
 
 ## Gebruiken
 
-Koppel deze map als extensie aan Stellar Studio. Open **Live View openen** met ⌘P, sluit je iPhone of iPad via USB aan en klik op de toesteltegel in **Live Views**. Ontgrendel zo nodig het toestel en bevestig **Vertrouw** als die melding verschijnt. Sta videotoegang toe als macOS daarom vraagt.
+1. Kies via ⌘P **Live View openen**.
+2. Sluit je iPhone of iPad via USB aan en ontgrendel het toestel. Tik op **Vertrouw** als die melding verschijnt.
+3. Klik op je toestel in **Live Views** en geef macOS toegang tot video als daarom wordt gevraagd.
 
-Het paneel past het beeldformaat aan wanneer je toestel tussen staand en liggend beeld wisselt. Met de draaiknoppen kun je het beeld ook handmatig draaien.
+Klik op **Stop** om het live beeld te beëindigen.
 
-Live Views onthoudt eerder aangesloten toestellen op deze Mac. Klik op een tegel om dat toestel te kiezen, ook als het nog niet is aangesloten. Bij een weggevallen verbinding wacht het paneel op hetzelfde toestel. **Stop** of het sluiten van het paneel beëindigt de capture.
+## Privacy en toegang
 
-## Ontwikkelen
+macOS vraagt om videotoegang zodat Live View het aangesloten toestel als videobron kan gebruiken. Het schermbeeld gaat via een lokale verbinding op je Mac naar het paneel. Live View bewaart geen opnames en stuurt geen beeld naar een externe server. De extensie onthoudt lokaal de naam en het ID van eerder aangesloten toestellen, zodat je ze opnieuw kunt kiezen.
 
-De meegeleverde helper ondersteunt Apple silicon en Intel. Voor gebruik is geen Xcode nodig. Voor het opnieuw bouwen van de helper zijn de macOS SDK en de Swift-toolchain nodig.
+## Nieuw in 0.1.0
 
-```sh
-./scripts/build-helper.sh
-node --test
-```
+Via het tandwiel in **Live Views** kun je nu de maximale beeldsnelheid (15, 30 of 60 fps), de beeldkwaliteit en de beeldstand kiezen. Je kunt het beeld automatisch laten meedraaien of vastzetten op staand of liggend. Handmatige draaiknoppen zijn optioneel. Onder het tandwiel vind je ook de FAQ en hulp bij verbindingsproblemen.
 
-De helper gebruikt CoreMediaIO om bekabelde schermbronnen te vinden en AVFoundation om videoframes te ontvangen. De extensie levert de frames als MJPEG aan het paneel.
+## Hoe Live View ontstond
+
+Live View begon met een vraag over de Device Hub in Stellar Xcode. Daar kon je apps op een fysieke iPhone starten, terwijl de live preview beschikbaar was voor simulators. Een eerste proef liet zien dat een aangesloten iPhone via USB live beeld kon leveren. Die proef groeide uit tot een zelfstandige extensie met een eigen paneel, toesteltegels en automatisch herstel wanneer je hetzelfde toestel opnieuw aansluit.

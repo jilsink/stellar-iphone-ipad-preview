@@ -1,9 +1,12 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { useExtension, useStellar, useT } from 'stellar';
+import { useExtension, useExtensionStorage, useStellar, useT } from 'stellar';
+import { Icon } from 'stellar/ui';
 import { liveViewsPanel } from '../../panel.mjs';
+import { previewRotation, viewPreferences } from '../../preferences.mjs';
 import { DeviceFrame } from './DeviceFrame.jsx';
 import { DevicePicker } from './DevicePicker.jsx';
 import { Help, troubleshooting, USBSteps } from './Help.jsx';
+import { Preferences } from './Preferences.jsx';
 
 export default function Preview({ liveViews = false }) {
   const stellar = useStellar();
@@ -19,8 +22,16 @@ export default function Preview({ liveViews = false }) {
   const [imageAttempt, setImageAttempt] = useState(0);
   const [imageFailed, setImageFailed] = useState(false);
   const [turns, setTurns] = useState(0);
-  const [helpOpen, setHelpOpen] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(null);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [saveError, setSaveError] = useState(false);
+  const [storedPreferences, storePreferences] = useExtensionStorage('view-preferences');
+  const preferences = viewPreferences(storedPreferences);
+  const { fps, quality, orientation, rotationButtons } = preferences;
+  const capturePreferences = useRef({ fps, quality });
+  capturePreferences.current = { fps, quality };
   const helpId = useId();
+  const settingsId = useId();
 
   useEffect(() => {
     if (!liveViews) stellar.setInstance(liveViewsPanel).catch(() => {});
@@ -35,7 +46,7 @@ export default function Preview({ liveViews = false }) {
     const poll = async () => {
       try {
         if (!session.current) {
-          const opened = await extension.call('open');
+          const opened = await extension.call('open', { preferences: capturePreferences.current });
           if (!active) {
             extension.call('release', { token: opened.token }).catch(() => {});
             return;
@@ -74,6 +85,20 @@ export default function Preview({ liveViews = false }) {
       if (closing) extension.call('release', { token: closing.token }).catch(() => {});
     };
   }, [extension, run]);
+
+  useEffect(() => {
+    const token = session.current?.token;
+    if (token) extension.call('configure', { token, preferences: { fps, quality } }).catch(() => {});
+  }, [extension, stream, fps, quality]);
+
+  useEffect(() => {
+    if (!rotationButtons || orientation !== 'auto') setTurns(0);
+  }, [orientation, rotationButtons]);
+
+  function updatePreferences(changes) {
+    setSaveError(false);
+    storePreferences(viewPreferences({ ...preferences, ...changes })).catch(() => setSaveError(true));
+  }
 
   const live = snapshot?.state === 'live' && !connectionError && Boolean(stream && snapshot.frameSize);
   useEffect(() => {
@@ -121,38 +146,47 @@ export default function Preview({ liveViews = false }) {
   const showUSBHelp = message === 'usb' || message === 'reconnect';
   const showPicker = (!selected || message === 'reconnect') && (devices.length > 0 || remembered.length > 0);
   const helpSteps = troubleshooting[message];
-  const showHelp = helpOpen && Boolean(helpSteps);
+  const showHelp = helpOpen === 'general' || (helpOpen === 'context' && Boolean(helpSteps));
+  const helpIssue = helpSteps ? message : 'general';
+  const pictureVisible = live && !imageFailed;
+  const showRotation = pictureVisible && rotationButtons && orientation === 'auto';
   const showStatus = !showHelp && (!showPicker || (!showUSBHelp && message !== 'idle'));
   const retryable = ['permission', 'connectionError', 'helperUnavailable', 'unavailable'].includes(status);
 
   useEffect(() => {
-    if (!helpSteps) setHelpOpen(false);
+    if (!helpSteps) setHelpOpen((open) => open === 'context' ? null : open);
   }, [helpSteps]);
+
+  const help = showHelp && (
+    <Help id={helpId} issue={helpIssue} name={selected?.name} steps={troubleshooting[helpIssue]} onClose={() => setHelpOpen(null)} />
+  );
 
   return (
     <div className="flex h-full flex-col overflow-hidden bg-background">
-      <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-border p-3">
-        {selected && <span className="min-w-0 max-w-72 truncate text-sm font-medium" title={selected.name}>{selected.name}</span>}
-        {selected && (
-          <button type="button" className="rounded border border-border px-2 py-1" onClick={() => select(null)}>
-            {t('stop')}
-          </button>
-        )}
-        {retryable && (
-          <button
-            type="button" className="rounded border border-border px-2 py-1"
-            onClick={() => status === 'connectionError' || status === 'helperUnavailable' || !selected
-              ? setRun((value) => value + 1)
-              : select(selected?.id ?? null)}
-          >
-            {t('retry')}
-          </button>
-        )}
-        {live && !imageFailed && (
-          <span className="text-sm text-muted-foreground" role="status">{t('live')}</span>
-        )}
-        <div className="ml-auto flex items-center gap-1">
-          {live && !imageFailed && [-1, 1, 0].filter((direction) => direction !== 0 || turns !== 0).map((direction) => {
+      <div className="grid shrink-0 grid-cols-[minmax(0,1fr)_auto] items-start gap-2 border-b border-border p-3">
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
+          {selected && <span className="min-w-0 max-w-72 truncate text-sm font-medium" title={selected.name}>{selected.name}</span>}
+          {selected && (
+            <button type="button" className="rounded border border-border px-2 py-1" onClick={() => select(null)}>
+              {t('stop')}
+            </button>
+          )}
+          {retryable && (
+            <button
+              type="button" className="rounded border border-border px-2 py-1"
+              onClick={() => status === 'connectionError' || status === 'helperUnavailable' || !selected
+                ? setRun((value) => value + 1)
+                : select(selected?.id ?? null)}
+            >
+              {t('retry')}
+            </button>
+          )}
+          {pictureVisible && (
+            <span className="text-sm text-muted-foreground" role="status">{t('live')}</span>
+          )}
+        </div>
+        <div className="flex items-center gap-1">
+          {showRotation && [-1, 1, 0].filter((direction) => direction !== 0 || turns !== 0).map((direction) => {
             const label = t(direction === -1 ? 'rotateLeft' : direction === 1 ? 'rotateRight' : 'resetRotation');
             return (
               <button
@@ -174,19 +208,44 @@ export default function Preview({ liveViews = false }) {
               aria-controls={showHelp ? helpId : undefined}
               aria-label={t('help')}
               title={t('help')}
-              onClick={() => setHelpOpen((open) => !open)}
+              onClick={() => {
+                setSettingsOpen(false);
+                setHelpOpen((open) => open ? null : 'context');
+              }}
             >
               ?
             </button>
           )}
+          <button type="button"
+            className="flex h-8 min-w-8 items-center justify-center rounded border border-border px-2 hover:bg-muted aria-[expanded=true]:bg-muted"
+            aria-expanded={settingsOpen}
+            aria-controls={settingsOpen ? settingsId : undefined}
+            aria-label={t('settings')}
+            title={t('settings')}
+            onClick={() => {
+              setHelpOpen(null);
+              setSettingsOpen((open) => !open);
+            }}
+          >
+            <Icon name="Settings" size={16} aria-hidden="true" />
+          </button>
         </div>
       </div>
+      {settingsOpen && (
+        <Preferences id={settingsId} value={preferences} onChange={updatePreferences} saveError={saveError}
+          onHelp={() => {
+            setSettingsOpen(false);
+            setHelpOpen('general');
+          }}
+        />
+      )}
+      {pictureVisible && showHelp && <div className="max-h-60 shrink-0 overflow-auto px-3 pt-3">{help}</div>}
       <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden p-3">
-        {live && !imageFailed ? (
+        {pictureVisible ? (
           <DeviceFrame
             name={selected?.name}
             size={snapshot.frameSize}
-            turns={turns}
+            turns={previewRotation(orientation, snapshot.frameSize, turns)}
             src={`${stream}/${snapshot.generation}?attempt=${imageAttempt}`}
             alt={t('screen', { name: selected?.name })}
             onError={() => setImageFailed(true)}
@@ -196,11 +255,7 @@ export default function Preview({ liveViews = false }) {
             {showPicker && (
               <DevicePicker connected={devices} remembered={remembered} selectedId={selected?.id} onSelect={select} />
             )}
-            {showHelp && (
-              <div className={showPicker ? 'mt-4' : undefined}>
-                <Help id={helpId} issue={message} name={selected?.name} steps={helpSteps} />
-              </div>
-            )}
+            {showHelp && <div className={showPicker ? 'mt-4' : undefined}>{help}</div>}
             {showUSBHelp && showStatus && (
               <section className="mx-auto max-w-sm" aria-labelledby="usb-help-title">
                 <h2 id="usb-help-title" className="text-sm font-semibold text-foreground" role="status">

@@ -3,6 +3,7 @@ import CoreImage
 import CoreMediaIO
 import Foundation
 import IOKit
+import ImageIO
 
 private let systemObject = CMIOObjectID(kCMIOObjectSystemObject)
 
@@ -48,10 +49,21 @@ private func hasWiredMobileDevice() -> Bool {
     return false
 }
 
+private struct VideoPreferences: Decodable {
+    let fps: Int
+    let longEdge: CGFloat
+    let jpegQuality: Double
+
+    var isValid: Bool {
+        [15, 30, 60].contains(fps) && (720...1600).contains(longEdge) && (0.6...0.85).contains(jpegQuality)
+    }
+}
+
 private struct Command: Decodable {
     let action: String
     let device: String?
     let generation: UInt32?
+    let settings: VideoPreferences?
 }
 
 private func report(_ value: [String: Any]) {
@@ -64,20 +76,34 @@ private final class VideoOutput: NSObject, AVCaptureVideoDataOutputSampleBufferD
     private let context = CIContext(options: [.cacheIntermediates: false])
     private let colorSpace = CGColorSpace(name: CGColorSpace.sRGB)!
     private let generation: UInt32
-    private var lastFrame = 0.0
+    private var preferences: VideoPreferences
+    private var nextFrameAt = 0.0
 
-    init(generation: UInt32) {
+    init(generation: UInt32, preferences: VideoPreferences) {
         self.generation = generation
+        self.preferences = preferences
+    }
+
+    // Runs on the same queue as the frame delegate.
+    func configure(_ preferences: VideoPreferences) {
+        self.preferences = preferences
+        nextFrameAt = 0
     }
 
     func captureOutput(_ output: AVCaptureOutput, didOutput sample: CMSampleBuffer, from connection: AVCaptureConnection) {
         let now = ProcessInfo.processInfo.systemUptime
-        guard now - lastFrame >= 1.0 / 27.0, let pixels = CMSampleBufferGetImageBuffer(sample) else { return }
-        lastFrame = now
+        let interval = 1.0 / Double(preferences.fps)
+        guard now + 0.001 >= nextFrameAt, let pixels = CMSampleBufferGetImageBuffer(sample) else { return }
+        // Keep a steady cadence despite callback jitter. Never try to catch up after a pause.
+        if now - nextFrameAt >= interval { nextFrameAt = now }
+        nextFrameAt += interval
         let image = CIImage(cvPixelBuffer: pixels)
-        let scale = min(1, 1200 / max(image.extent.width, image.extent.height))
+        let scale = min(1, preferences.longEdge / max(image.extent.width, image.extent.height))
         let preview = image.transformed(by: CGAffineTransform(scaleX: scale, y: scale))
-        guard let jpeg = context.jpegRepresentation(of: preview, colorSpace: colorSpace) else { return }
+        let quality = CIImageRepresentationOption(rawValue: kCGImageDestinationLossyCompressionQuality as String)
+        guard let jpeg = context.jpegRepresentation(
+            of: preview, colorSpace: colorSpace, options: [quality: preferences.jpegQuality]
+        ) else { return }
         // A rotation can change the dimensions without starting a new capture session.
         var fields = [
             generation.bigEndian, UInt32(jpeg.count).bigEndian,
@@ -101,8 +127,14 @@ private final class Capture {
     private var authorizationRequested = false
     private var retryAfter = Date.distantPast
     private var state = "idle"
+    private var preferences = VideoPreferences(fps: 30, longEdge: 1200, jpegQuality: 0.75)
 
     func update(_ command: Command) {
+        if command.action == "configure", let settings = command.settings, settings.isValid {
+            preferences = settings
+            if let output { frameQueue.async { output.configure(settings) } }
+            return
+        }
         guard command.action == "select", let nextGeneration = command.generation else { return }
         stopSession()
         generation = nextGeneration
@@ -178,7 +210,7 @@ private final class Capture {
         let session = AVCaptureSession()
         let input = try AVCaptureDeviceInput(device: device)
         let video = AVCaptureVideoDataOutput()
-        let output = VideoOutput(generation: generation)
+        let output = VideoOutput(generation: generation, preferences: preferences)
         video.alwaysDiscardsLateVideoFrames = true
         video.videoSettings = [kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA]
         video.setSampleBufferDelegate(output, queue: frameQueue)

@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { test } from 'node:test';
+import { previewRotation, viewPreferences } from '../preferences.mjs';
 import { createPreviewService } from '../lib/preview.mjs';
 
 async function waitFor(service, token, match) {
@@ -40,8 +41,13 @@ const { createInterface } = require('node:readline');
 const phoneA = { id: 'phone-a', name: 'iPhone' };
 const phoneB = { id: 'phone-b', name: 'iPhone' };
 let selection = { device: null, generation: 0 };
+let settings;
 createInterface({ input: process.stdin })
-  .on('line', (line) => { selection = JSON.parse(line); })
+  .on('line', (line) => {
+    const command = JSON.parse(line);
+    if (command.action === 'select') selection = command;
+    if (command.action === 'configure') settings = command.settings;
+  })
   .on('close', () => process.exit(0));
 
 setInterval(() => {
@@ -50,13 +56,14 @@ setInterval(() => {
   const present = devices.some((device) => device.id === selection.device);
   const state = selection.device ? (present ? 'capturing' : 'usb') : 'idle';
   console.error(JSON.stringify({ devices, state, generation: selection.generation }));
-  if (!present) return;
-  const jpeg = Buffer.from([255, 216, selection.device === phoneA.id ? 1 : 2, 255, 217]);
+  if (!present || !settings) return;
+  const jpeg = Buffer.from([255, 216, selection.device === phoneA.id ? 1 : 2, settings.fps, Math.round(settings.jpegQuality * 100), 255, 217]);
   const frame = Buffer.alloc(16 + jpeg.length);
   frame.writeUInt32BE(selection.generation, 0);
   frame.writeUInt32BE(jpeg.length, 4);
-  frame.writeUInt32BE(mode === 'landscape' ? 1200 : 552, 8);
-  frame.writeUInt32BE(mode === 'landscape' ? 552 : 1200, 12);
+  const short = Math.round(settings.longEdge * 0.46);
+  frame.writeUInt32BE(mode === 'landscape' ? settings.longEdge : short, 8);
+  frame.writeUInt32BE(mode === 'landscape' ? short : settings.longEdge, 12);
   jpeg.copy(frame, 16);
   process.stdout.write(frame);
 }, 30);
@@ -80,7 +87,7 @@ setInterval(() => {
   assert.match(response.headers.get('content-type'), /multipart\/x-mixed-replace/);
   const reader = response.body.getReader();
   const firstFrame = Buffer.from((await reader.read()).value);
-  assert.ok(firstFrame.includes(Buffer.from([255, 216, 1, 255, 217])));
+  assert.ok(firstFrame.includes(Buffer.from([255, 216, 1, 30, 75, 255, 217])));
   await reader.cancel();
 
   await writeFile(mode, 'landscape');
@@ -91,6 +98,14 @@ setInterval(() => {
   const landscapeResponse = await fetch(`${stream}/${landscape.generation}`);
   assert.equal(landscapeResponse.status, 200);
   await landscapeResponse.body.cancel();
+
+  service.configure(token, { fps: 15, quality: 'low' });
+  const reduced = await waitFor(service, token, (data) => data.state === 'live' && data.frameSize.width === 720);
+  const reducedResponse = await fetch(`${stream}/${reduced.generation}`);
+  const reducedReader = reducedResponse.body.getReader();
+  const reducedFrame = Buffer.from((await reducedReader.read()).value);
+  assert.ok(reducedFrame.includes(Buffer.from([255, 216, 1, 15, 60, 255, 217])));
+  await reducedReader.cancel();
 
   await writeFile(mode, 'other');
   const disconnected = await waitFor(service, token, (data) => data.state === 'usb');
@@ -139,4 +154,17 @@ test('reports an unavailable native helper without crashing the extension', asyn
   const { token } = await service.open();
   const status = await waitFor(service, token, (data) => data.state === 'helperUnavailable');
   assert.deepEqual(status.devices, []);
+});
+
+
+test('rotation controls are opt-in and fixed orientations match the requested layout', () => {
+  assert.deepEqual(viewPreferences(), { fps: 30, quality: 'normal', orientation: 'auto', rotationButtons: false });
+  assert.equal(viewPreferences({ rotationButtons: true }).rotationButtons, true);
+  assert.deepEqual(viewPreferences({ fps: 100, quality: '__proto__', orientation: 'other' }), viewPreferences());
+  const portrait = { width: 900, height: 1200 };
+  const landscape = { width: 1200, height: 900 };
+  assert.equal(previewRotation('auto', portrait, 3), 3);
+  assert.equal(previewRotation('portrait', landscape, 0), 1);
+  assert.equal(previewRotation('landscape', landscape, 0), 0);
+  assert.equal(previewRotation('landscape', portrait, 0), 1);
 });

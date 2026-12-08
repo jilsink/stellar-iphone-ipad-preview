@@ -1,15 +1,16 @@
 {
   "name": "iphone-ipad-preview",
-  "publisher": "ster-software",
+  "publisher": "jilsink",
   "displayName": "Live View",
-  "version": "0.1.4",
-  "description": "Live view voor iPhone en iPad via USB op je Mac.",
-  "repository": "Ster-Software/stellar-iphone-ipad-preview",
+  "icon": "icon.png",
+  "version": "0.1.0",
+  "description": "Bekijk het scherm van je iPhone of iPad live in Stellar Studio via USB. Vereist macOS 14 of hoger.",
+  "repository": "jilsink/stellar-iphone-ipad-preview",
   "main": "main.mjs",
   "engines": { "stellar": ">=2.0.4" },
   "when": { "platforms": ["darwin"] },
   "activation": ["onPanel:preview", "onCommand:iphone-ipad-preview.open"],
   "permissions": ["processes", "network"],
-  "panels": [{ "id": "preview", "title": "Live Views" }],
+  "panels": [{ "id": "preview", "title": "Live Views", "icon": "icon.png" }],
   "commands": [{ "id": "iphone-ipad-preview.open", "title": "%open%", "icon": "Smartphone" }]
 }

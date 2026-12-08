@@ -13,7 +13,8 @@ export function activate(context) {
   context.subscriptions.push(
     commands.register('iphone-ipad-preview.open', () => panels.open('preview', liveViewsPanel)),
     panels.handle('preview', {
-      open: () => service.open(),
+      open: ({ preferences }) => service.open(preferences),
+      configure: ({ token, preferences }) => service.configure(token, preferences),
       status: ({ token }) => service.status(token),
       select: ({ token, id }) => service.select(token, id),
       release: ({ token }) => service.release(token)
