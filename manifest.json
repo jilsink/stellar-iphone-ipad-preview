@@ -1,15 +1,15 @@
 {
   "name": "iphone-ipad-preview",
   "publisher": "local",
-  "displayName": "iPhone & iPad Preview",
-  "version": "0.1.2",
-  "description": "Bekijk het scherm van je iPhone of iPad live via USB op je Mac.",
+  "displayName": "Live View",
+  "version": "0.1.3",
+  "description": "Live view voor iPhone en iPad via USB op je Mac.",
   "repository": "Ster-Software/stellar-iphone-ipad-preview",
   "main": "main.mjs",
   "engines": { "stellar": ">=2.0.4" },
   "when": { "platforms": ["darwin"] },
   "activation": ["onPanel:preview", "onCommand:iphone-ipad-preview.open"],
   "permissions": ["processes", "network"],
-  "panels": [{ "id": "preview", "title": "iPhone & iPad Preview" }],
+  "panels": [{ "id": "preview", "title": "Live View" }],
   "commands": [{ "id": "iphone-ipad-preview.open", "title": "%open%", "icon": "Smartphone" }]
 }

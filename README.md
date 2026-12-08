@@ -1,10 +1,10 @@
-# iPhone & iPad Preview
+# Live View
 
-Stellar-extensie voor macOS 14 en hoger. Bekijk het scherm van een via USB aangesloten iPhone of iPad in een paneel. De preview bewaart geen opnames en stuurt geen beeld naar een externe server. Het paneel ontvangt de beelden via een lokale verbinding op de Mac.
+Live view voor iPhone en iPad via USB op je Mac. De Stellar-extensie werkt op macOS 14 en hoger. De preview bewaart geen opnames en stuurt geen beeld naar een externe server. Het paneel ontvangt de beelden via een lokale verbinding op de Mac.
 
 ## Gebruiken
 
-Koppel deze map als extensie aan Stellar Studio. Open **iPhone & iPad Preview openen** met ⌘P, sluit je iPhone of iPad via USB aan en klik op de naam. Ontgrendel zo nodig het toestel en bevestig **Vertrouw** als die melding verschijnt. Sta videotoegang toe als macOS daarom vraagt.
+Koppel deze map als extensie aan Stellar Studio. Open **Live View openen** met ⌘P, sluit je iPhone of iPad via USB aan en klik op de naam. Ontgrendel zo nodig het toestel en bevestig **Vertrouw** als die melding verschijnt. Sta videotoegang toe als macOS daarom vraagt.
 
 Het paneel past het beeldformaat aan wanneer je toestel tussen staand en liggend beeld wisselt. Met de draaiknoppen kun je het beeld ook handmatig draaien.
 
