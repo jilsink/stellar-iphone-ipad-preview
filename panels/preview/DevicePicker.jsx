@@ -1,6 +1,6 @@
 import { useT } from 'stellar';
 
-export function DevicePicker({ connected, remembered, onSelect }) {
+export function DevicePicker({ connected, remembered, selectedId, onSelect }) {
   const t = useT();
   const connectedIds = new Set(connected.map((device) => device.id));
   const options = [...new Map([...remembered, ...connected].map((device) => [device.id, device])).values()];
@@ -10,6 +10,7 @@ export function DevicePicker({ connected, remembered, onSelect }) {
     <div className="flex flex-wrap justify-center gap-3">
       {options.map((device) => {
         const online = connectedIds.has(device.id);
+        const waiting = !online && selectedId === device.id;
         const tablet = /ipad/i.test(device.name);
         const duplicate = options.some((other) => other.id !== device.id && other.name === device.name);
         return (
@@ -17,7 +18,8 @@ export function DevicePicker({ connected, remembered, onSelect }) {
             key={device.id}
             type="button"
             onClick={() => onSelect(device.id)}
-            className="flex w-40 max-w-full flex-col items-center gap-2 rounded-lg border border-border bg-background px-3 py-4 text-center hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+            aria-pressed={selectedId === device.id}
+            className="flex w-40 max-w-full flex-col items-center gap-2 rounded-lg border border-border bg-background px-3 py-4 text-center hover:bg-muted aria-[pressed=true]:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
           >
             <span className="flex h-16 items-end justify-center">
               <span
@@ -28,7 +30,7 @@ export function DevicePicker({ connected, remembered, onSelect }) {
               </span>
             </span>
             <span className="w-full break-words text-sm font-medium">{device.name}{duplicate && ` (${device.id.slice(-6)})`}</span>
-            <span className="text-xs text-muted-foreground">{t(online ? 'deviceConnected' : 'deviceDisconnected')}</span>
+            <span className="text-xs text-muted-foreground">{t(online ? 'deviceConnected' : waiting ? 'deviceWaiting' : 'deviceDisconnected')}</span>
           </button>
         );
       })}
